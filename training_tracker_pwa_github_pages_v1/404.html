@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Training</title>
+  <meta name="theme-color" content="#111111" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Training" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root{
+      --bg:#f3f2ed;
+      --panel:#ffffff;
+      --panel-soft:#f8f7f2;
+      --line:#e3e1d7;
+      --line-strong:#cfcdc1;
+      --text:#111111;
+      --muted:#6b6a63;
+      --accent:#111111;
+      --accent-soft:#eceae1;
+      --focus-bg:#eef3ff;
+      --focus-line:#d6e2ff;
+      --done-bg:#eef7f0;
+      --done-line:#d9eadf;
+      --danger:#a34a39;
+      --ok:#245b36;
+      --radius-xl:30px;
+      --radius-lg:24px;
+      --radius-md:18px;
+      --radius-sm:14px;
+      --safe-top:max(14px, env(safe-area-inset-top));
+      --safe-bottom:max(16px, env(safe-area-inset-bottom));
+      --shadow:0 10px 30px rgba(17,17,17,.05);
+    }
+
+    *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif}
+    body{min-height:100dvh}
+    button,input,textarea{font:inherit}
+    button{appearance:none}
+
+    .app{
+      width:100%;
+      max-width:430px;
+      margin:0 auto;
+      min-height:100dvh;
+      padding:var(--safe-top) 14px calc(92px + var(--safe-bottom));
+    }
+
+    .stack{display:grid;gap:12px}
+    .card{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius-xl);
+      box-shadow:var(--shadow);
+    }
+
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+    .brand,
+    .ghost-pill,
+    .status-pill,
+    .fact,
+    .week-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .brand{min-height:36px;padding:0 12px;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;gap:8px}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--text)}
+    .icon-btn,.primary-btn,.secondary-btn,.text-btn,.nav-btn{
+      border:0;
+      cursor:pointer;
+      transition:transform .12s ease, background .12s ease, opacity .12s ease, border-color .12s ease;
+    }
+    .icon-btn:hover,.primary-btn:hover,.secondary-btn:hover,.text-btn:hover,.nav-btn:hover{transform:translateY(-1px)}
+    .icon-btn{min-width:44px;min-height:44px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--text)}
+    .primary-btn,.secondary-btn{min-height:48px;padding:0 16px;border-radius:999px;white-space:nowrap}
+    .primary-btn{background:var(--accent);color:#fff}
+    .secondary-btn{background:#fff;color:var(--text);border:1px solid var(--line)}
+    .text-btn{background:transparent;color:var(--muted);padding:0;text-align:left;min-height:20px}
+
+    .hero{padding:18px;display:grid;gap:18px;background:linear-gradient(180deg,#fbfbf8 0%, #f6f5f0 100%)}
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .ghost-pill{min-height:34px;padding:0 12px;font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+    .focus-title{margin:0;font-size:clamp(34px,10vw,48px);line-height:.92;letter-spacing:-.075em;font-weight:700;max-width:8.5ch}
+    .focus-copy{margin:0;color:var(--muted);font-size:15px;line-height:1.5;max-width:28ch}
+    .fact-row{display:flex;flex-wrap:wrap;gap:8px}
+    .fact{min-height:36px;padding:0 12px;font-size:13px}
+    .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+    .progress-card{padding:16px;display:grid;grid-template-columns:1.2fr .8fr;gap:10px;align-items:stretch}
+    .metric{background:var(--panel-soft);border:1px solid var(--line);border-radius:22px;padding:12px;display:grid;gap:6px;align-content:start}
+    .metric .label{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+    .metric strong{font-size:26px;line-height:1;letter-spacing:-.05em}
+    .metric p{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+    .bar{height:8px;background:#eceae1;border-radius:999px;overflow:hidden}
+    .bar > span{display:block;height:100%;width:0;background:var(--text);border-radius:999px}
+
+    .section{padding:14px;display:grid;gap:12px}
+    .section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .section-title{margin:0;font-size:24px;line-height:1;letter-spacing:-.05em}
+    .section-sub{margin:0;color:var(--muted);font-size:13px;line-height:1.4}
+    .mini-link{background:transparent;border:0;color:var(--muted);padding:0;cursor:pointer}
+
+    .week-scroll{display:flex;gap:8px;overflow:auto;padding-bottom:2px;scrollbar-width:none}
+    .week-scroll::-webkit-scrollbar{display:none}
+    .week-pill{flex:0 0 auto;min-height:50px;padding:0 14px;font-size:14px;color:var(--text)}
+    .week-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+    .session-list{display:grid;gap:10px}
+    .session{background:#fff;border:1px solid var(--line);border-radius:26px;padding:16px;display:grid;gap:14px}
+    .session.focused{background:var(--focus-bg);border-color:var(--focus-line)}
+    .session.done{background:var(--done-bg);border-color:var(--done-line)}
+    .session-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .session-title{margin:0;font-size:20px;line-height:1.08;letter-spacing:0;font-weight:700}
+    .session-copy{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+    .status-pill{min-height:32px;padding:0 10px;font-size:12px;color:var(--muted)}
+    .session-actions{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+    .km-input,.date-input,.note-field{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--text);outline:none;transition:border-color .12s ease, box-shadow .12s ease}
+    .km-input,.date-input{min-height:48px;padding:0 14px}
+    .note-field{min-height:44px;padding:11px 13px;resize:vertical;line-height:1.45}
+    .km-input:focus,.date-input:focus,.note-field:focus{border-color:var(--line-strong);box-shadow:0 0 0 4px rgba(17,17,17,.03)}
+
+    .bottom-nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(430px,100%);padding:10px 14px calc(10px + var(--safe-bottom));background:linear-gradient(180deg,rgba(243,242,237,0) 0%, rgba(243,242,237,.92) 24%, rgba(243,242,237,1) 100%);backdrop-filter:blur(14px)}
+    .bottom-bar{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:6px}
+    .nav-btn{min-height:52px;border-radius:18px;background:transparent;color:var(--muted);font-size:13px}
+    .nav-btn.active{background:var(--accent);color:#fff}
+
+    .sheet{position:fixed;inset:0;background:rgba(17,17,17,.24);display:none;align-items:flex-end;justify-content:center;padding:14px;z-index:40}
+    .sheet.open{display:flex}
+    .sheet-card{width:min(430px,100%);max-height:78dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:14px;display:grid;gap:12px}
+    .sheet-handle{width:44px;height:5px;border-radius:999px;background:var(--line);margin:2px auto 4px}
+    .helper{font-size:12px;color:var(--muted);line-height:1.45}
+    .danger-note{font-size:12px;color:var(--danger);line-height:1.45}
+    .sheet-actions{display:grid;gap:8px}
+    .install-box{background:var(--panel-soft);border:1px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px}
+    .hidden{display:none !important}
+
+    @media (max-width:360px){
+      .progress-card{grid-template-columns:1fr}
+      .hero-actions{grid-template-columns:1fr}
+      .session-actions{grid-template-columns:1fr}
+    }
+    @media (min-width:700px){body{padding:24px}.app{padding-top:24px}}
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Training</div>
+      <button class="icon-btn" id="openSettingsBtn" aria-label="Mehr">•••</button>
+    </div>
+
+    <section class="card hero" id="focusView">
+      <div class="hero-top">
+        <div class="ghost-pill" id="heroBadge">Kein Planstart</div>
+        <button class="mini-link" id="jumpTodayTopBtn">Heute</button>
+      </div>
+      <div class="stack" style="gap:10px">
+        <h1 class="focus-title" id="focusTitle">Setz deinen Planstart.</h1>
+        <p class="focus-copy" id="focusText">Dann zeigt dir die App automatisch die laufende Woche und die nächste offene Einheit.</p>
+      </div>
+      <div class="fact-row">
+        <div class="fact" id="focusDay">Tag: –</div>
+        <div class="fact" id="focusKm">Distanz: –</div>
+        <div class="fact" id="focusPace">Pace: –</div>
+      </div>
+      <div class="hero-actions">
+        <button class="primary-btn" id="openCurrentWeekBtn">Woche öffnen</button>
+        <button class="secondary-btn" id="markFocusBtn">Fokus setzen</button>
+      </div>
+    </section>
+
+    <section class="card progress-card" id="progressView">
+      <div class="metric">
+        <div class="label">Diese Woche</div>
+        <strong id="weekProgress">0 / 0 km</strong>
+        <div class="bar"><span id="weekBar"></span></div>
+        <p id="weekMeta">Noch kein aktiver Plan.</p>
+      </div>
+      <div class="metric">
+        <div class="label">Erledigt</div>
+        <strong id="summaryDone">0/0</strong>
+        <p id="summaryWeek">Woche –</p>
+      </div>
+    </section>
+
+    <section class="card section" id="weekView">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="weekTitle">Woche wählen</h2>
+          <p class="section-sub" id="weekSubtitle">–</p>
+        </div>
+        <button class="mini-link" id="jumpTodayBtn">Heute</button>
+      </div>
+      <div class="week-scroll" id="weekScroll"></div>
+      <div class="session-list" id="sessionList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="bottom-bar">
+      <button class="nav-btn active" data-view="focus">Fokus</button>
+      <button class="nav-btn" data-view="week">Woche</button>
+      <button class="nav-btn" data-view="settings">Mehr</button>
+    </div>
+  </nav>
+
+  <div class="sheet" id="settingsSheet" aria-hidden="true">
+    <div class="sheet-card">
+      <div class="sheet-handle"></div>
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Mehr</h2>
+          <p class="section-sub">Planstart, Backup, Installation</p>
+        </div>
+        <button class="icon-btn" id="closeSettingsBtn">Zu</button>
+      </div>
+
+      <div class="install-box">
+        <strong>Auf iPhone nutzen</strong>
+        <div class="helper">In Safari öffnen, Teilen antippen und dann „Zum Home-Bildschirm“ wählen. Danach fühlt es sich wie eine kleine eigene App an.</div>
+      </div>
+
+      <div class="stack">
+        <label for="startDate">Planstart</label>
+        <input class="date-input" type="date" id="startDate" />
+        <div class="sheet-actions">
+          <button class="secondary-btn" id="notifyBtn">Erinnerung testen</button>
+          <button class="secondary-btn" id="exportBtn">Backup exportieren</button>
+          <label class="secondary-btn" for="importFile" style="display:grid;place-items:center">Backup importieren</label>
+          <input id="importFile" type="file" accept="application/json" class="hidden" />
+        </div>
+        <p class="helper">Dein Fortschritt wird lokal auf dem Gerät gespeichert. Ein Export ist trotzdem sinnvoll, falls du Browserdaten löschst oder später auf ein anderes Gerät wechselst.</p>
+        <button class="secondary-btn" id="resetBtn">Fortschritt zurücksetzen</button>
+        <p class="danger-note">Zurücksetzen löscht den lokalen Fortschritt auf diesem Gerät.</p>
+        <p class="helper" id="storageStatus">Speicherstatus wird geladen …</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const plan = [
+      {week:12,totalKm:63,focus:"ruhiger Einstieg",workouts:[
+        {id:"w12-1",day:"Mittwoch",title:"Grundlageneinheit",details:"12 km locker",plannedKm:12,pace:"locker / frei"},
+        {id:"w12-2",day:"Donnerstag",title:"Dauerlauf GA1",details:"15 km",plannedKm:15,pace:"ca. 5:15"},
+        {id:"w12-3",day:"Freitag",title:"lockere Einheit",details:"8 km",plannedKm:8,pace:"ca. 5:15"},
+        {id:"w12-4",day:"Sonntag",title:"Long Run",details:"28 km",plannedKm:28,pace:"ca. 5:30"}
+      ]},
+      {week:11,totalKm:67,focus:"3 x 2 km Qualität",workouts:[
+        {id:"w11-1",day:"Dienstag",title:"GA1 Dauerlauf",details:"13 km",plannedKm:13,pace:"locker / frei"},
+        {id:"w11-2",day:"Mittwoch",title:"3 x 2 km",details:"mit Ein- und Auslaufen",plannedKm:12,pace:"2 km in ca. 9:00"},
+        {id:"w11-3",day:"Freitag",title:"lockere Einheit",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w11-4",day:"Samstag",title:"locker",details:"9 km",plannedKm:9,pace:"locker / frei"},
+        {id:"w11-5",day:"Sonntag",title:"Long Run",details:"28 km",plannedKm:28,pace:"ca. 5:30"}
+      ]},
+      {week:10,totalKm:56,focus:"Berge + 30 km",workouts:[
+        {id:"w10-1",day:"Mittwoch",title:"Bergprogramm",details:"10 x 400 m bergauf",plannedKm:12,pace:"anstrengend, nicht maximal"},
+        {id:"w10-2",day:"Freitag",title:"lockere Einheit",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w10-3",day:"Samstag",title:"GA2 Lauf",details:"9 km gesamt",plannedKm:9,pace:"schneller Teil ca. 4:45"},
+        {id:"w10-4",day:"Sonntag",title:"Long Run",details:"30 km",plannedKm:30,pace:"ca. 5:30"}
+      ]},
+      {week:9,totalKm:62,focus:"4 x 2 km Qualität",workouts:[
+        {id:"w9-1",day:"Dienstag",title:"GA1 Dauerlauf",details:"13 km",plannedKm:13,pace:"locker / frei"},
+        {id:"w9-2",day:"Mittwoch",title:"4 x 2 km",details:"mit Ein- und Auslaufen",plannedKm:12,pace:"2 km in ca. 8:50"},
+        {id:"w9-3",day:"Donnerstag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w9-4",day:"Sonntag",title:"Long Run",details:"32 km",plannedKm:32,pace:"ca. 5:30"}
+      ]},
+      {week:8,totalKm:65,focus:"GA1 mit Tempoeinschüben",workouts:[
+        {id:"w8-1",day:"Dienstag",title:"GA1 + 2 x 1 km",details:"16 km gesamt",plannedKm:16,pace:"2 x 1 km in ca. 4:30"},
+        {id:"w8-2",day:"Mittwoch",title:"Grundlage",details:"12 km",plannedKm:12,pace:"locker / frei"},
+        {id:"w8-3",day:"Freitag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w8-4",day:"Sonntag",title:"Long Run",details:"32 km",plannedKm:32,pace:"ca. 5:30"}
+      ]},
+      {week:7,totalKm:64.5,focus:"GA2 + 26 km",workouts:[
+        {id:"w7-1",day:"Dienstag",title:"GA1 + 2 x 1 km",details:"10 km gesamt",plannedKm:10,pace:"2 x 1 km in ca. 4:30"},
+        {id:"w7-2",day:"Mittwoch",title:"Grundlage",details:"12 km",plannedKm:12,pace:"locker / frei"},
+        {id:"w7-3",day:"Freitag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w7-4",day:"Samstag",title:"GA2",details:"11.5 km gesamt",plannedKm:11.5,pace:"schneller Teil ca. 4:30"},
+        {id:"w7-5",day:"Sonntag",title:"Long Run",details:"26 km",plannedKm:26,pace:"ca. 5:30"}
+      ]},
+      {week:6,totalKm:66.5,focus:"GA2 + 30 km",workouts:[
+        {id:"w6-1",day:"Dienstag",title:"GA1 + 2 x 1 km",details:"10 km",plannedKm:10,pace:"2 x 1 km in ca. 4:30"},
+        {id:"w6-2",day:"Mittwoch",title:"Grundlage",details:"12 km",plannedKm:12,pace:"locker / frei"},
+        {id:"w6-3",day:"Freitag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w6-4",day:"Samstag",title:"GA2",details:"9.5 km gesamt",plannedKm:9.5,pace:"zügig / GA2"},
+        {id:"w6-5",day:"Sonntag",title:"Long Run",details:"30 km",plannedKm:30,pace:"ca. 5:30"}
+      ]},
+      {week:5,totalKm:59,focus:"8 x 1 km + HM-Test",workouts:[
+        {id:"w5-1",day:"Dienstag",title:"GA1",details:"12 km",plannedKm:12,pace:"locker / frei"},
+        {id:"w5-2",day:"Mittwoch",title:"8 x 1 km",details:"mit Ein- und Auslaufen",plannedKm:12,pace:"1 km in ca. 4:35"},
+        {id:"w5-3",day:"Freitag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 4:45 bis 5:15"},
+        {id:"w5-4",day:"Sonntag",title:"Halbmarathon / Test",details:"30 km laut Plan",plannedKm:30,pace:"Ziel ca. 5:13"}
+      ]},
+      {week:4,totalKm:57,focus:"ruhigere Woche",workouts:[
+        {id:"w4-1",day:"Dienstag",title:"GA1 + 2 x 1 km",details:"10 km",plannedKm:10,pace:"2 x 1 km in ca. 4:30"},
+        {id:"w4-2",day:"Mittwoch",title:"Grundlage",details:"10 km",plannedKm:10,pace:"locker / frei"},
+        {id:"w4-3",day:"Freitag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 5:15"},
+        {id:"w4-4",day:"Sonntag",title:"Long Run",details:"32 km",plannedKm:32,pace:"ca. 5:30"}
+      ]},
+      {week:3,totalKm:72,focus:"große Woche",workouts:[
+        {id:"w3-1",day:"Dienstag",title:"GA1 + 2 x 1 km",details:"8 km",plannedKm:8,pace:"2 x 1 km in ca. 4:30"},
+        {id:"w3-2",day:"Mittwoch",title:"Grundlage",details:"15 km",plannedKm:15,pace:"locker / frei"},
+        {id:"w3-3",day:"Freitag",title:"locker",details:"5 km",plannedKm:5,pace:"ca. 4:45 bis 5:15"},
+        {id:"w3-4",day:"Samstag",title:"GA2",details:"10 km gesamt",plannedKm:10,pace:"zügig / GA2"},
+        {id:"w3-5",day:"Sonntag",title:"Long Run",details:"34 km",plannedKm:34,pace:"ca. 5:30"}
+      ]},
+      {week:2,totalKm:52,focus:"Taper beginnt",workouts:[
+        {id:"w2-1",day:"Dienstag",title:"GA1 + 2 x 1 km",details:"10 km",plannedKm:10,pace:"2 x 1 km in ca. 4:10"},
+        {id:"w2-2",day:"Mittwoch",title:"Grundlage",details:"13 km",plannedKm:13,pace:"locker / frei"},
+        {id:"w2-3",day:"Freitag",title:"GA1 + Stabi",details:"5 km",plannedKm:5,pace:"ca. 4:45 bis 5:15"},
+        {id:"w2-4",day:"Sonntag",title:"Long Run",details:"24 km",plannedKm:24,pace:"ca. 4:45 bis 5:15"}
+      ]},
+      {week:1,totalKm:65,focus:"Race Week",workouts:[
+        {id:"w1-1",day:"Dienstag",title:"Pause",details:"wirklich locker",plannedKm:0,pace:"-"},
+        {id:"w1-2",day:"Mittwoch",title:"3 x 1000 m",details:"kurz scharfstellen",plannedKm:10,pace:"1 km in ca. 4:25"},
+        {id:"w1-3",day:"Freitag",title:"locker",details:"8 km",plannedKm:8,pace:"ca. 4:45 bis 5:15"},
+        {id:"w1-4",day:"Sonntag",title:"Marathon",details:"Ziel 3:44:59",plannedKm:42.2,pace:"ca. 5:20"}
+      ]}
+    ];
+
+    const DB_NAME = 'training-pwa-db';
+    const STORE_NAME = 'state';
+    const STATE_KEY = 'app-state';
+    const defaultState = {startDate:'', selectedWeek:0, focusedWorkoutId:'', workouts:{}, updatedAt:''};
+    let state = structuredClone(defaultState);
+    let db;
+
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+    function openDb(){
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const database = request.result;
+          if(!database.objectStoreNames.contains(STORE_NAME)) database.createObjectStore(STORE_NAME);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    function loadState(){
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const request = tx.objectStore(STORE_NAME).get(STATE_KEY);
+        request.onsuccess = () => resolve(request.result || structuredClone(defaultState));
+        request.onerror = () => resolve(structuredClone(defaultState));
+      });
+    }
+
+    function saveState(){
+      state.updatedAt = new Date().toISOString();
+      return new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(state, STATE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    function getWorkoutState(id){
+      if(!state.workouts[id]) state.workouts[id] = {done:false, km:'', note:''};
+      return state.workouts[id];
+    }
+
+    function currentWeekIndex(){
+      if(!state.startDate) return 0;
+      const start = new Date(state.startDate + 'T00:00:00');
+      const now = new Date();
+      const startDay = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((today - startDay) / 86400000);
+      return Math.max(0, Math.min(plan.length - 1, Math.floor(diffDays / 7)));
+    }
+
+    function getActiveWeek(){ return plan[currentWeekIndex()]; }
+    function getSelectedWeek(){ return plan[state.selectedWeek] || plan[0]; }
+    function nextOpenWorkout(){
+      const week = getActiveWeek();
+      return week.workouts.find((w) => !getWorkoutState(w.id).done) || week.workouts[0];
+    }
+
+    function formatKm(value){
+      const n = Number(value || 0);
+      return String(Math.round(n * 10) / 10).replace('.0','');
+    }
+
+    function escapeHtml(value){
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    async function updateStorageStatus(){
+      const target = $('#storageStatus');
+      if(!navigator.storage || !navigator.storage.estimate){
+        target.textContent = 'Speicherstatus: auf diesem Gerät nicht verfügbar.';
+        return;
+      }
+      try{
+        const estimate = await navigator.storage.estimate();
+        const usedMb = ((estimate.usage || 0) / 1024 / 1024).toFixed(2);
+        const quotaMb = ((estimate.quota || 0) / 1024 / 1024).toFixed(0);
+        target.textContent = `Speicherstatus: ca. ${usedMb} MB genutzt von ${quotaMb} MB verfügbar.`;
+      }catch{
+        target.textContent = 'Speicherstatus konnte nicht gelesen werden.';
+      }
+    }
+
+    function renderTop(){
+      const activeWeek = getActiveWeek();
+      const done = activeWeek.workouts.filter((w) => getWorkoutState(w.id).done).length;
+      const weekKm = activeWeek.workouts.reduce((sum, w) => sum + Number(getWorkoutState(w.id).km || 0), 0);
+      const pct = activeWeek.totalKm ? Math.min(100, (weekKm / activeWeek.totalKm) * 100) : 0;
+      const next = nextOpenWorkout();
+
+      $('#weekProgress').textContent = `${formatKm(weekKm)} / ${formatKm(activeWeek.totalKm)} km`;
+      $('#weekMeta').textContent = `${done}/${activeWeek.workouts.length} erledigt • ${activeWeek.focus}`;
+      $('#summaryDone').textContent = `${done}/${activeWeek.workouts.length}`;
+      $('#summaryWeek').textContent = `Woche ${activeWeek.week}`;
+      $('#weekBar').style.width = pct + '%';
+
+      if(state.startDate){
+        $('#heroBadge').textContent = `Aktuell Woche ${activeWeek.week}`;
+        $('#focusTitle').textContent = `${next.day}: ${next.title}`;
+        $('#focusText').textContent = next.details;
+        $('#focusDay').textContent = `Tag: ${next.day}`;
+        $('#focusKm').textContent = `Distanz: ${formatKm(next.plannedKm)} km`;
+        $('#focusPace').textContent = `Pace: ${next.pace}`;
+      } else {
+        $('#heroBadge').textContent = 'Kein Planstart';
+        $('#focusTitle').textContent = 'Setz deinen Planstart.';
+        $('#focusText').textContent = 'Dann zeigt dir die App automatisch die laufende Woche und die nächste offene Einheit.';
+        $('#focusDay').textContent = 'Tag: –';
+        $('#focusKm').textContent = 'Distanz: –';
+        $('#focusPace').textContent = 'Pace: –';
+      }
+    }
+
+    function renderWeekPills(){
+      const wrap = $('#weekScroll');
+      wrap.innerHTML = '';
+      plan.forEach((week, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'week-pill' + (index === state.selectedWeek ? ' active' : '');
+        btn.textContent = `Woche ${week.week}`;
+        btn.onclick = async () => {
+          state.selectedWeek = index;
+          await saveState();
+          renderWeek();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderWeek(){
+      const week = getSelectedWeek();
+      $('#weekTitle').textContent = `Woche ${week.week}`;
+      $('#weekSubtitle').textContent = week.focus;
+      renderWeekPills();
+
+      const currentFocus = state.focusedWorkoutId || (nextOpenWorkout()?.id ?? '');
+      const list = $('#sessionList');
+      list.innerHTML = '';
+
+      week.workouts.forEach((workout) => {
+        const ws = getWorkoutState(workout.id);
+        const isFocused = !ws.done && workout.id === currentFocus;
+        const status = ws.done ? 'Erledigt' : (isFocused ? 'Fokus' : 'Offen');
+        const div = document.createElement('article');
+        div.className = 'session' + (ws.done ? ' done' : '') + (isFocused ? ' focused' : '');
+        div.innerHTML = `
+          <div class="session-top">
+            <div>
+              <h3 class="session-title">${escapeHtml(workout.day)}: ${escapeHtml(workout.title)}</h3>
+              <p class="session-copy">${escapeHtml(workout.details)}</p>
+            </div>
+            <div class="status-pill">${status}</div>
+          </div>
+          <div class="fact-row">
+            <div class="fact">${formatKm(workout.plannedKm)} km</div>
+            <div class="fact">${escapeHtml(workout.pace)}</div>
+          </div>
+          <div class="session-actions">
+            <input class="km-input" type="number" step="0.1" min="0" value="${escapeHtml(ws.km)}" placeholder="gelaufene km" />
+            <button class="${ws.done ? 'secondary-btn' : 'primary-btn'}">${ws.done ? 'Offen' : 'Erledigt'}</button>
+          </div>
+          <button class="text-btn">Als Fokus markieren</button>
+          <textarea class="note-field" placeholder="Notiz">${escapeHtml(ws.note || '')}</textarea>
+        `;
+
+        const kmInput = div.querySelector('.km-input');
+        const toggleBtn = div.querySelector('.session-actions button');
+        const focusBtn = div.querySelector('.text-btn');
+        const noteField = div.querySelector('.note-field');
+
+        kmInput.oninput = async () => {
+          ws.km = kmInput.value;
+          await saveState();
+          renderTop();
+          updateStorageStatus();
+        };
+
+        toggleBtn.onclick = async () => {
+          ws.done = !ws.done;
+          if(ws.done && state.focusedWorkoutId === workout.id) state.focusedWorkoutId = '';
+          await saveState();
+          render();
+          updateStorageStatus();
+        };
+
+        focusBtn.onclick = async () => {
+          state.focusedWorkoutId = workout.id;
+          state.selectedWeek = plan.findIndex((w) => w.workouts.some((item) => item.id === workout.id));
+          await saveState();
+          render();
+        };
+
+        noteField.oninput = async () => {
+          ws.note = noteField.value;
+          await saveState();
+          updateStorageStatus();
+        };
+
+        list.appendChild(div);
+      });
+    }
+
+    function render(){
+      if(typeof state.selectedWeek !== 'number') state.selectedWeek = 0;
+      if(state.selectedWeek < 0 || state.selectedWeek >= plan.length) state.selectedWeek = currentWeekIndex();
+      $('#startDate').value = state.startDate || '';
+      renderTop();
+      renderWeek();
+    }
+
+    function openSheet(){
+      $('#settingsSheet').classList.add('open');
+      $('#settingsSheet').setAttribute('aria-hidden', 'false');
+    }
+    function closeSheet(){
+      $('#settingsSheet').classList.remove('open');
+      $('#settingsSheet').setAttribute('aria-hidden', 'true');
+    }
+
+    function switchView(view){
+      if(view === 'focus'){
+        window.scrollTo({top:0, behavior:'smooth'});
+        closeSheet();
+      }
+      if(view === 'week'){
+        $('#weekView').scrollIntoView({behavior:'smooth', block:'start'});
+        closeSheet();
+      }
+      if(view === 'settings') openSheet();
+      $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === view));
+    }
+
+    async function exportBackup(){
+      const payload = JSON.stringify({version:1, exportedAt:new Date().toISOString(), state}, null, 2);
+      const blob = new Blob([payload], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'training-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function importBackup(file){
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if(!parsed || typeof parsed !== 'object' || !parsed.state) throw new Error('Ungültige Datei');
+      state = {...structuredClone(defaultState), ...parsed.state};
+      await saveState();
+      render();
+      updateStorageStatus();
+    }
+
+    async function registerServiceWorker(){
+      if(!('serviceWorker' in navigator)) return;
+      try{ await navigator.serviceWorker.register('./sw.js'); }catch{}
+    }
+
+    async function init(){
+      db = await openDb();
+      state = await loadState();
+      if(typeof state.selectedWeek !== 'number') state.selectedWeek = currentWeekIndex();
+      render();
+      updateStorageStatus();
+      registerServiceWorker();
+
+      $('#openSettingsBtn').onclick = openSheet;
+      $('#closeSettingsBtn').onclick = closeSheet;
+      $('#settingsSheet').onclick = (e) => { if(e.target.id === 'settingsSheet') closeSheet(); };
+      $('#startDate').addEventListener('change', async (e) => {
+        state.startDate = e.target.value;
+        state.selectedWeek = currentWeekIndex();
+        state.focusedWorkoutId = '';
+        await saveState();
+        render();
+        updateStorageStatus();
+      });
+      $('#openCurrentWeekBtn').onclick = async () => {
+        state.selectedWeek = currentWeekIndex();
+        await saveState();
+        render();
+        switchView('week');
+      };
+      $('#jumpTodayBtn').onclick = async () => {
+        state.selectedWeek = currentWeekIndex();
+        await saveState();
+        render();
+      };
+      $('#jumpTodayTopBtn').onclick = async () => {
+        state.selectedWeek = currentWeekIndex();
+        await saveState();
+        render();
+      };
+      $('#markFocusBtn').onclick = async () => {
+        const next = nextOpenWorkout();
+        state.focusedWorkoutId = next.id;
+        state.selectedWeek = currentWeekIndex();
+        await saveState();
+        render();
+        switchView('week');
+      };
+      $('#notifyBtn').onclick = async () => {
+        if(!('Notification' in window)){
+          alert('Dieser Browser unterstützt hier keine Notifications.');
+          return;
+        }
+        const permission = await Notification.requestPermission();
+        if(permission === 'granted'){
+          const next = nextOpenWorkout();
+          new Notification('Training Erinnerung', {body:`${next.day}: ${next.title} • ${formatKm(next.plannedKm)} km • ${next.pace}`});
+        }
+      };
+      $('#exportBtn').onclick = exportBackup;
+      $('#importFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if(!file) return;
+        try{
+          await importBackup(file);
+          closeSheet();
+        }catch{
+          alert('Import fehlgeschlagen. Bitte eine gültige Backup-Datei wählen.');
+        } finally {
+          e.target.value = '';
+        }
+      });
+      $('#resetBtn').onclick = async () => {
+        if(!window.confirm('Willst du den lokalen Fortschritt wirklich löschen?')) return;
+        state = structuredClone(defaultState);
+        await saveState();
+        render();
+        updateStorageStatus();
+        closeSheet();
+      };
+      $$('.nav-btn').forEach((btn) => btn.onclick = () => switchView(btn.dataset.view));
+    }
+
+    init();
+  </script>
+</body>
+</html>
